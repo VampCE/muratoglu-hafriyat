@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% import "_m.html" as m %}{% block title %}Eşleştirme{% endblock %}{% block main %}
+<h1>Eşleştirme</h1><p class="giris">Çalışan ve makineler kendiliğinden tanımlanır. Burada yalnızca kontrol eder, gerekirse düzeltirsiniz.</p>
+{% if ipuclari %}<h2>Yeni şirket önerileri</h2><form method="post" class="kutu">{{ m.csrf_(csrf) }}<input type="hidden" name="tur" value="sirket">
+<p>Mesajlarda geçen ama tanımlı olmayan adlar. Adı düzeltin ya da listeden mevcut bir şirketi seçin. Şirket olmayanların işaretini kaldırın.</p>
+<button class="ana">İşaretli şirketleri kaydet</button>
+<div class="kaydir"><table><tr><th>Ekle<th>Fiş<th>Şirket<th>Mesajda böyle geçerse<th>Örnek</tr>
+{% for h in ipuclari %}<tr><td><input type="checkbox" name="sec_{{ loop.index0 }}" value="1" {% if h.adet > 1 %}checked{% endif %} aria-label="{{ h.ad }} eklensin"><td class="s">{{ h.adet }}<td><input type="hidden" name="ipucu" value="1"><input name="ad_{{ loop.index0 }}" value="{{ h.ad }}" list="l-sirket" data-yeni aria-label="Şirket adı">
+<td><input name="ifade_{{ loop.index0 }}" value="{{ h.ifadeler|join(', ') }}" aria-label="{{ h.ad }} ifadeleri"><td class="soluk">{{ h.ornek|truncate(90) }}</tr>{% endfor %}</table></div>
+<button class="ana">İşaretli şirketleri kaydet</button></form>{% endif %}
+{% if kisiler %}<h2>Kişiler</h2><form method="post" class="kutu">{{ m.csrf_(csrf) }}<input type="hidden" name="tur" value="kisi">
+<div class="kaydir"><table><tr><th>WhatsApp adı<th>Uygulamadaki çalışan<th>Makine yazmazsa<th>Yok say</tr>
+{% for k in kisiler %}<tr {% if not k.employee_id and not k.ignored %}class="eksik"{% endif %}><td><input type="hidden" name="ad" value="{{ k.name }}">{{ k.name }}
+<td><input name="calisan_{{ loop.index0 }}" value="{{ k.employee or '' }}" list="l-calisan" aria-label="{{ k.name }} çalışanı" placeholder="Seçin veya yazın">
+<td><input name="makine_{{ loop.index0 }}" value="{{ k.machine or '' }}" list="l-makine" aria-label="{{ k.name }} makinesi" placeholder="Örn. Manitou">
+<td><input type="checkbox" name="yoksay_{{ loop.index0 }}" value="1" {% if k.ignored %}checked{% endif %} aria-label="{{ k.name }} yok say"></tr>{% endfor %}</table></div>
+<button class="ana">Kişileri kaydet</button></form>{% endif %}
+{% if makineler %}<h2>Tanımlı olmayan makineler</h2><form method="post" class="kutu">{{ m.csrf_(csrf) }}<input type="hidden" name="tur" value="makine">
+<div class="kaydir"><table><tr><th>Fiş<th>Mesajdan okunan<th>Uygulamadaki makine</tr>{% for x in makineler %}<tr><td class="s">{{ x.n }}<td><input type="hidden" name="okunan" value="{{ x.machine }}">{{ x.machine }}
+<td><input name="ad_{{ loop.index0 }}" value="{{ x.machine }}" list="l-makine" data-yeni aria-label="{{ x.machine }} karşılığı"></tr>{% endfor %}</table></div><button class="ana">Makineleri kaydet</button></form>{% endif %}
+{% if not kisiler and not ipuclari and not makineler %}<p class="bos">Eşleştirilecek bir şey yok. Önce <a href="{{ url_for('yukle') }}">WhatsApp dosyası yükleyin</a>.</p>{% endif %}
+{% if ogrenilen %}<details><summary>Öğrenilen eşleştirmeler ({{ ogrenilen|length }})</summary><table>{% for a in ogrenilen %}<tr><td>{{ a.phrase }}<td>{{ a.name }}
+<td><form method="post">{{ m.csrf_(csrf) }}<input type="hidden" name="tur" value="sil"><input type="hidden" name="kind" value="{{ a.kind }}"><input type="hidden" name="phrase" value="{{ a.phrase }}"><button class="link">Sil</button></form></tr>{% endfor %}</table></details>{% endif %}
+{{ m.liste('l-sirket', L_sirket) }}{{ m.liste('l-calisan', L_calisan) }}{{ m.liste('l-makine', L_makine) }}{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% import "_m.html" as m %}{% block title %}Kayıt{% endblock %}{% block cls %}orta{% endblock %}{% block main %}
+<h1>{{ 'Kaydı düzenle' if r.id else 'Elle kayıt ekle' }}</h1><form method="post" class="kutu">{{ m.csrf_(csrf) }}<div class="izgara">{{ m.isalanlari(r, L_calisan) }}
+{{ m.alan('Birim fiyat','fiyat',r.unit_price|inp if r.id else '',mode='decimal',cls='dar',ph='' if r.id else 'Listeden') }}{{ m.alan('Tutar','tutar',r.total|inp if r.manual_total else '',mode='decimal',cls='dar',ph='Otomatik') }}{{ m.alan('Açıklama','not',r.note,cls='tam') }}</div>
+<p class="soluk">Tutarı boş bırakırsanız miktar × birim fiyat hesaplanır.</p><button class="ana">Kaydet</button></form>
+{{ m.listeler(L_sirket, L_makine, L_is, L_dokum, L_birim, L_taseron) }}{% endblock %}

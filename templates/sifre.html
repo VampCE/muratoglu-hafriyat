@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Şifre{% endblock %}{% block cls %}kucuk{% endblock %}{% block main %}
+<h1>Şifre değiştir</h1>{% if user.must_change %}<p>Geçici şifreyle girdiniz. Devam etmek için kendi şifrenizi belirleyin.</p>{% endif %}
+<form method="post" class="kutu dikey"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="alan"><span>Mevcut şifre</span><input name="eski" type="password" autocomplete="current-password" required></label>
+<label class="alan"><span>Yeni şifre (en az 8 karakter)</span><input name="yeni" type="password" minlength="8" autocomplete="new-password" required></label>
+<label class="alan"><span>Yeni şifre, tekrar</span><input name="tekrar" type="password" minlength="8" autocomplete="new-password" required></label>
+<button class="ana">Şifreyi değiştir</button></form>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Giriş{% endblock %}{% block cls %}kucuk{% endblock %}{% block main %}
+<img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="Muratoğlu Hafriyat" width="256" height="140">
+<form method="post" class="kutu dikey"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="alan"><span>Kullanıcı adı</span><input name="ad" autocomplete="username" autocapitalize="none" required autofocus></label>
+<label class="alan"><span>Şifre</span><input name="sifre" type="password" autocomplete="current-password" required></label>
+<button class="ana">Giriş yap</button></form>{% endblock %}

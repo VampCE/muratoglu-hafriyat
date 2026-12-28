@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% import "_m.html" as m %}{% block title %}Fişler{% endblock %}{% block main %}
+<h1>Fişler</h1>
+{% if bilinmeyen %}<p class="mesaj bilgi">{{ bilinmeyen }} WhatsApp kişisi henüz bir çalışana bağlanmadı. <a href="{{ url_for('eslestir') }}">Eşleştirin</a></p>{% endif %}
+<nav class="sekme" aria-label="Fiş durumu">{% for k, l in [('is','Onay bekleyen'),('belirsiz','Anlaşılmayan'),('mazot','Mazot'),('onaylandi','Onaylanan'),('reddedildi','Reddedilen')] %}<a href="?sekme={{ k }}" {% if tab == k %}aria-current="page"{% endif %}>{{ l }} <small>{{ counts[k] }}</small></a>{% endfor %}</nav>
+<form class="satir suz" method="get"><input type="hidden" name="sekme" value="{{ tab }}">
+{{ m.sec('Çalışan', 'calisan', L_calisan, emp, 'Tümü') }}{{ m.alan('Gün', 'gun', gun.isoformat() if gun else '', type='date') }}
+{% if tab == 'is' %}<label class="alan"><span>Durum</span><select name="durum"><option value="">Tümü</option><option value="hazir" {% if durum=='hazir' %}selected{% endif %}>Onaya hazır</option><option value="eksik" {% if durum=='eksik' %}selected{% endif %}>Kontrol isteyen</option></select></label>{% endif %}<button>Göster</button></form>
+{% if tab == 'mazot' %}<p class="soluk">Mazot mesajları kaybolmasın diye burada birikiyor. Mazot takibi sonraki aşamada eklenecek.</p>{% endif %}
+{% set hazir = rows|selectattr('ready')|list %}
+{% if tab == 'is' and hazir %}<form method="post" action="{{ url_for('toplu_onay') }}" class="toplu">{{ m.csrf_(csrf) }}{% for r in hazir %}<input type="hidden" name="id" value="{{ r.id }}">{% endfor %}
+<button class="onay" data-sor="Bu sayfadaki {{ hazir|length }} hazır fiş onaylansın mı?">Bu sayfadaki {{ hazir|length }} hazır fişi onayla</button><span class="soluk">Bilgileri tam ve uyarısı olmayanlar</span></form>{% endif %}
+{% set ns = namespace(gun=None) %}
+{% for r in rows %}
+{% if tab in ('is','belirsiz','mazot') and r.work_date != ns.gun %}<h2 class="gun">{{ r.work_date|gunadi }}</h2>{% set ns.gun = r.work_date %}{% endif %}
+<article class="fis {{ 'hazir' if r.ready }}" id="f{{ r.id }}">
+<div class="mesajlar"><p class="kim"><b>{{ r.employee or r.sender or 'Bilinmeyen kişi' }}</b> <span class="soluk">{{ r.sent_at.strftime('%d.%m %H:%M') if r.sent_at and r.source == 'whatsapp' else ('Siteden yazdı' if r.source == 'site' else 'Excel') }}</span></p>
+<blockquote>{{ r.detail }}</blockquote>
+{% if r.message|length > r.detail|length + 6 %}<details><summary>Mesajın tamamı</summary><pre>{{ r.message }}</pre></details>{% endif %}
+{% if r.status == 'bekliyor' %}{% for u in r.warnings.split(' · ') if u %}<p class="uyari">{{ u }}</p>{% endfor %}{% if r.similar %}<p class="uyari">Aynı gün, şirket ve miktarda başka fiş veya kayıt var. Tekrar olabilir.</p>{% endif %}{% endif %}</div>
+{% if r.status == 'bekliyor' and r.kind != 'mazot' %}
+<form class="fisform" data-id="{{ r.id }}"><div class="izgara">{{ m.isalanlari(r, L_calisan) }}{{ m.alan('Birim fiyat', 'fiyat', r.unit_price|inp, mode='decimal', cls='dar', ph='Listeden') }}{{ m.alan('Tutar', 'tutar', '', mode='decimal', cls='dar', ph='Otomatik') }}</div>
+<input type="hidden" name="not" value="{{ r.detail }}"><p class="hataicin" role="alert"></p>
+<div class="islem"><button class="onay">Onayla</button><button type="button" data-is="reddet">Reddet</button><button type="button" class="link" data-is="cogalt">Fişi çoğalt</button></div></form>
+{% elif r.kind == 'mazot' and r.status == 'bekliyor' %}<p class="ozet"><b>{{ r.quantity|qty }} litre</b> {{ r.machine or '' }}</p>
+{% else %}<div class="ozet"><p><b>{{ r.quantity|qty }} {{ r.unit or '' }}</b> · {{ r.company or 'Şirket yok' }} · {{ r.machine or 'Makine yok' }} · {{ r.job or '' }}</p><p class="soluk">{{ r.work_date|gun }}{% if r.reviewer %} · işleyen: {{ r.reviewer }}{% endif %}{% if r.reject_reason %} · {{ r.reject_reason }}{% endif %}</p>
+<div class="islem"><button type="button" data-id="{{ r.id }}" data-is="gerial">Geri al</button></div></div>{% endif %}</article>
+{% else %}<p class="bos">{% if tab == 'is' %}Onay bekleyen fiş yok. <a href="{{ url_for('yukle') }}">WhatsApp dosyası yükleyin</a>.{% else %}Burada fiş yok.{% endif %}</p>{% endfor %}
+{% if pages > 1 %}<nav class="sayfalar">{% if page > 1 %}<a href="?sekme={{ tab }}&calisan={{ emp or '' }}&gun={{ gun or '' }}&durum={{ durum }}&s={{ page-1 }}">Önceki</a>{% endif %}<span>{{ page }} / {{ pages }}</span>{% if page < pages %}<a href="?sekme={{ tab }}&calisan={{ emp or '' }}&gun={{ gun or '' }}&durum={{ durum }}&s={{ page+1 }}">Sonraki</a>{% endif %}</nav>{% endif %}
+{{ m.listeler(L_sirket, L_makine, L_is, L_dokum, L_birim, L_taseron) }}{% endblock %}

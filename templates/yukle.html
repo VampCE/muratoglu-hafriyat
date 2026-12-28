@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% import "_m.html" as m %}{% block title %}Yükle{% endblock %}{% block cls %}orta{% endblock %}{% block main %}
+<h1>WhatsApp yükle</h1>
+<form method="post" enctype="multipart/form-data" class="kutu dikey">{{ m.csrf_(csrf) }}<input type="hidden" name="tur" value="whatsapp">
+<p>Grupta <b>Sohbeti dışa aktar → Medyasız</b> deyip gelen dosyayı buraya yükleyin. Her gün aynı sohbetin tamamını yükleyebilirsiniz: daha önce okunan mesajlar atlanır.</p>
+{% if son %}<p class="soluk">Son yüklenen dosyadaki son mesaj: <b>{{ son }}</b></p>{% endif %}
+<label class="alan"><span>Sohbet dosyası (.zip veya .txt)</span><input type="file" name="dosya" accept=".zip,.txt" required></label>
+<button class="ana">Yükle ve fişleri oluştur</button></form>
+<form method="post" class="kutu satir">{{ m.csrf_(csrf) }}<input type="hidden" name="tur" value="baslangic">
+{{ m.alan('Bu tarihten önceki işler alınmaz', 'baslangic', baslangic, type='date', req=true) }}<button>Kaydet</button></form>
+<h2>Excel yükle</h2>
+<form method="post" enctype="multipart/form-data" class="kutu dikey">{{ m.csrf_(csrf) }}<input type="hidden" name="tur" value="excel">
+<p>Sütunlar: TARİH, MAKİNE, İŞ, MİKTAR, BİRİM, BİRİM FYT. Satırlar önce onay bekleyen fişlere düşer.</p>
+{{ m.alan('Şirket', 'sirket', '', 'l-sirket', req=true) }}{{ m.alan('Çalışan (boşsa “Excel”)', 'calisan', '', 'l-calisan') }}
+<label class="alan"><span>Excel dosyası (.xlsx)</span><input type="file" name="dosya" accept=".xlsx" required></label><button>Excel'i yükle</button></form>
+{{ m.liste('l-sirket', sirketler) }}{{ m.liste('l-calisan', calisanlar) }}{% endblock %}

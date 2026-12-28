@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Muratoğlu Hafriyat{% endblock %}</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script></head>
+<body data-csrf="{{ csrf }}">
+{% macro nav(ep, label, n=0) %}<a href="{{ url_for(ep) }}" {% if request.endpoint == ep %}aria-current="page"{% endif %}>{{ label }}{% if n %} <b class="say">{{ n }}</b>{% endif %}</a>{% endmacro %}
+{% if user %}
+<header class="ust"><a class="marka" href="/"><img src="{{ url_for('static', filename='logo.png') }}" alt="Muratoğlu Hafriyat" width="91" height="50"></a>
+<nav>{% if not user.must_change %}{% if user.role == 'yonetici' %}
+{{ nav('fisler', 'Fişler', bekleyen) }}{{ nav('yukle', 'WhatsApp yükle') }}{{ nav('eslestir', 'Eşleştirme') }}{{ nav('kayitlar', 'Kayıtlar') }}{{ nav('hakedis', 'Hakediş') }}{{ nav('fiyatlar', 'Fiyatlar') }}{{ nav('tanimlar', 'Tanımlar') }}{{ nav('kullanicilar', 'Kullanıcılar') }}
+{% else %}{{ nav('islerim', 'İşlerim') }}{% endif %}{% endif %}</nav>
+<div class="hesap"><a href="{{ url_for('sifre') }}">{{ user.username }}</a>
+<form method="post" action="{{ url_for('cikis') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Çıkış</button></form></div></header>
+{% endif %}
+<main class="{% block cls %}{% endblock %}">
+{% for c, m in get_flashed_messages(with_categories=true) %}<p class="mesaj {{ c }}" role="status">{{ m }}</p>{% endfor %}
+{% block main %}{% endblock %}</main></body></html>

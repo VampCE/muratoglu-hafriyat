@@ -1,0 +1,16 @@
+{% macro csrf_(t) %}<input type="hidden" name="csrf" value="{{ t }}">{% endmacro %}
+{% macro liste(id, rows) %}<datalist id="{{ id }}">{% for r in rows %}<option value="{{ r.name if r is mapping else r }}">{% endfor %}</datalist>{% endmacro %}
+{% macro listeler(s, m, i, d, b, t) %}{{ liste('l-taseron', t) }}{{ liste('l-sirket', s) }}{{ liste('l-makine', m) }}{{ liste('l-is', i) }}{{ liste('l-dokum', d) }}{{ liste('l-birim', b) }}{% endmacro %}
+{% macro alan(label, name, value='', list='', cls='', mode='', yeni=false, req=false, type='text', ph='') %}<label class="alan {{ cls }}"><span>{{ label }}</span><input type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else '' }}" autocomplete="off" {% if list %}list="{{ list }}"{% endif %} {% if mode %}inputmode="{{ mode }}"{% endif %} {% if yeni %}data-yeni{% endif %} {% if req %}required{% endif %} {% if ph %}placeholder="{{ ph }}"{% endif %}></label>{% endmacro %}
+{% macro sec(label, name, rows, val, bos='', cls='', req=false) %}<label class="alan {{ cls }}"><span>{{ label }}</span><select name="{{ name }}" {% if req %}required{% endif %}>{% if bos is not none %}<option value="">{{ bos }}</option>{% endif %}{% for r in rows %}<option value="{{ r.id }}" {% if r.id == val %}selected{% endif %}>{{ r.name }}</option>{% endfor %}</select></label>{% endmacro %}
+{% macro isalanlari(r, L_calisan) %}
+{{ alan('Tarih', 'tarih', r.work_date.isoformat() if r.work_date else '', type='date', req=true) }}
+{{ sec('Çalışan', 'calisan', L_calisan, r.employee_id, 'Seçin', req=true) }}
+{{ alan('Şirket', 'sirket', r.company, 'l-sirket', 'genis', yeni=true, req=true) }}
+{{ alan('Makine', 'makine', r.machine, 'l-makine', yeni=true, req=true) }}
+{{ alan('Miktar', 'miktar', r.quantity|inp if r.quantity else '', mode='decimal', cls='dar', req=true) }}
+{{ alan('Birim', 'birim', r.unit, 'l-birim', 'dar', req=true) }}
+{{ alan('İş türü', 'is_turu', r.job, 'l-is', yeni=true, req=true) }}
+{{ alan('Döküm yeri', 'dokum', r.dump_site, 'l-dokum') }}
+{{ alan('Taşeron', 'taseron', r.subcontractor, 'l-taseron') }}
+{% endmacro %}
